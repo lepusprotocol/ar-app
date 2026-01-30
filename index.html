@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TERMINAL HUD SYSTEM - STANDALONE</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -51,6 +51,20 @@
         
         button:active { background-color: #00ff00; color: #000; }
         button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* 全画面ボタン用の追加スタイル */
+        #fullscreen-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 50;
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            opacity: 0.6;
+        }
+        #fullscreen-btn:hover {
+            opacity: 1;
+        }
     </style>
 </head>
 <body>
@@ -58,7 +72,6 @@
     <div class="scanline"></div>
 
     <div class="relative h-full w-full p-6 flex flex-col justify-between z-30">
-        <!-- Top Section -->
         <div class="flex justify-between items-start">
             <div id="train-panel" class="hud-panel w-96">
                 <div class="text-[10px] border-b border-green-500 mb-2 pb-1 opacity-70 italic font-bold">TRANSPORT_DATA // LOCAL_CACHE</div>
@@ -85,7 +98,6 @@
             </div>
         </div>
 
-        <!-- Center Section -->
         <div class="flex flex-col items-center justify-center absolute inset-0 pointer-events-none">
             <div id="current-time" class="text-7xl mb-4 pointer-events-auto tracking-widest">00:00:00</div>
             
@@ -101,7 +113,6 @@
             <div id="current-date" class="text-2xl mt-4 pointer-events-auto tracking-[0.2em]">0000/00/00</div>
         </div>
 
-        <!-- Bottom Section -->
         <div class="flex flex-col items-center">
             <div id="status-display" class="text-[9px] mb-2 h-4 opacity-50 tracking-tighter uppercase">Ready for manual refresh</div>
             <button onclick="refreshWeather()" id="update-btn" class="hud-panel px-10 py-2 hover:bg-green-900 transition-all pointer-events-auto text-xs font-bold tracking-widest">
@@ -110,9 +121,12 @@
         </div>
     </div>
 
+    <button onclick="toggleFullScreen()" id="fullscreen-btn" class="hud-panel px-4 py-2 hover:bg-green-900 transition-all pointer-events-auto font-bold uppercase">
+        Toggle Fullscreen
+    </button>
+
     <script>
         // --- 名鉄時刻表データ (ローカル保持) ---
-        // ※平日・土休日に関わらず共通パターンとして実装
         const TRAIN_DATA = {
             kisogawa: [
                 { t: "06:14", s: "急行" }, { t: "06:33", s: "急行" }, { t: "06:53", s: "特急" },
@@ -149,6 +163,19 @@
                 { t: "23:05", s: "快速特急" }, { t: "23:35", s: "特急" }
             ]
         };
+
+        // 全画面切り替え関数
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.error(`Error: ${err.message}`);
+                });
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
 
         function updateClock() {
             const now = new Date();
@@ -230,11 +257,8 @@
             return mapping[code] || `CODE:${code}`;
         }
 
-        // Initialize
         setInterval(updateClock, 1000);
         updateClock();
-        
-        // 初回ロード
         window.onload = refreshWeather;
     </script>
 </body>
